@@ -28,6 +28,7 @@ mod site_adapters;
 mod storage;
 mod sync_bundle;
 mod updater;
+mod mailbox;
 
 use platform::ProxyTestResult;
 use session_manager::{
@@ -3417,6 +3418,14 @@ pub fn run() {
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
+      mailbox::mailbox_import,
+      mailbox::mailbox_list,
+      mailbox::mailbox_check,
+      mailbox::mailbox_collect,
+      mailbox::mailbox_mail,
+      mailbox::mailbox_delete,
+      mailbox::mailbox_clear,
+      mailbox::mailbox_export,
       get_manager_state,
       select_provider,
       add_account,
