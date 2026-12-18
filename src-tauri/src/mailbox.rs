@@ -140,7 +140,14 @@ async fn refresh_access_token(mb: &mut Mailbox) -> Result<String, String> {
     ];
     let resp = client
         .post(TOKEN_URL)
-        .form(&params)
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .body(
+            params
+                .iter()
+                .map(|(k, v)| format!("{}={}", pct_enc(k), pct_enc(v)))
+                .collect::<Vec<_>>()
+                .join("&"),
+        )
         .send()
         .await
         .map_err(|e| format!("刷新请求失败：{e}"))?;
@@ -800,3 +807,15 @@ pub async fn mailbox_export(app: AppHandle, emails: Option<Vec<String>>) -> Resu
 // 避免未使用告警
 #[allow(dead_code)]
 fn _unused(_c: Cursor<Vec<u8>>) {}
+
+
+fn pct_enc(s: &str) -> String {
+    let mut o = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => o.push(b as char),
+            _ => o.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    o
+}
