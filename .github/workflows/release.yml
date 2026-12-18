@@ -123,6 +123,10 @@ jobs:
             exit 1
           fi
           app_name=$(basename "$app_path")
+          rm -rf src-tauri/target/aarch64-apple-darwin src-tauri/target/x86_64-apple-darwin src-tauri/target/release
+          rm -rf src-tauri/target/universal-apple-darwin/release/deps src-tauri/target/universal-apple-darwin/release/build src-tauri/target/universal-apple-darwin/release/incremental
+          rm -rf ~/.cargo/registry ~/Library/Caches 2>/dev/null || true
+          df -h / || true
           COPYFILE_DISABLE=1 tar -czf "$macos_dir/account-manager-macos-universal.app.tar.gz" -C "$macos_dir" "$app_name"
 
           dmg_stage="$RUNNER_TEMP/dmg-stage"
